@@ -1,4 +1,4 @@
-# 📚 Book Reservation System
+# 📚 Book Fair Reservation System
 
 A secure web-based **Book Reservation System** for managing book fairs, exhibition halls, stalls, users, reservations, and payments.
 
