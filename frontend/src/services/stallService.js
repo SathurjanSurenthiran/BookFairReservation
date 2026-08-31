@@ -1,51 +1,96 @@
-// Mock Data
-let stalls = [
-    { id: 1, name: 'A-01', hallId: 1, hallName: 'Main Exhibition Hall', size: '10x10', price: 5000, status: 'AVAILABLE' },
-    { id: 2, name: 'A-02', hallId: 1, hallName: 'Main Exhibition Hall', size: '10x10', price: 5000, status: 'BOOKED' },
-    { id: 3, name: 'B-01', hallId: 2, hallName: 'Conference Hall B', size: '15x15', price: 8000, status: 'AVAILABLE' },
-    { id: 4, name: 'B-02', hallId: 2, hallName: 'Conference Hall B', size: '15x15', price: 8000, status: 'MAINTENANCE' },
-];
-
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+import api from '../api/axiosConfig';
 
 export const stallService = {
     getAllStalls: async () => {
-        await delay(500);
-        return [...stalls];
+        try {
+            const response = await api.get('/stalls/allstalls');
+            if (response.data && response.data.res) {
+                const data = response.data.data || [];
+                return data.map(s => ({
+                    id: s.id,
+                    name: s.stallName,
+                    hallId: s.hall ? s.hall.id : null,
+                    hallName: s.hall ? s.hall.hallName : 'N/A',
+                    size: s.size,
+                    price: s.price,
+                    status: s.status,
+                    description: s.description || ''
+                }));
+            }
+            return [];
+        } catch (error) {
+            console.error("Failed to get all stalls:", error);
+            return [];
+        }
     },
 
     getStallsByHall: async (hallId) => {
-        await delay(300);
-        return stalls.filter(s => s.hallId === parseInt(hallId));
+        try {
+            const stalls = await stallService.getAllStalls();
+            return stalls.filter(s => s.hallId === parseInt(hallId));
+        } catch (error) {
+            console.error(`Failed to get stalls by hall ${hallId}:`, error);
+            return [];
+        }
     },
 
     createStall: async (stallData) => {
-        await delay(600);
-        const newStall = {
-            id: stalls.length + 1,
-            ...stallData,
-            status: 'AVAILABLE'
-        };
-        stalls.push(newStall);
-        return newStall;
+        try {
+            const payload = {
+                stallName: stallData.name,
+                size: stallData.size,
+                price: parseFloat(stallData.price),
+                status: stallData.status || 'AVAILABLE',
+                description: stallData.description || '',
+                hall: {
+                    id: parseInt(stallData.hallId)
+                }
+            };
+            const response = await api.post('/stalls/create', payload);
+            return response.data && response.data.res ? response.data.data : null;
+        } catch (error) {
+            console.error("Failed to create stall:", error);
+            throw error;
+        }
     },
 
     updateStall: async (id, stallData) => {
-        await delay(500);
-        stalls = stalls.map(s =>
-            s.id === parseInt(id) ? { ...s, ...stallData } : s
-        );
-        return stalls.find(s => s.id === parseInt(id));
+        try {
+            const payload = {
+                stallName: stallData.name,
+                size: stallData.size,
+                price: parseFloat(stallData.price),
+                status: stallData.status,
+                description: stallData.description || '',
+                hall: {
+                    id: parseInt(stallData.hallId)
+                }
+            };
+            const response = await api.put(`/stalls/update/stallid=${id}`, payload);
+            return response.data && response.data.res ? response.data.data : null;
+        } catch (error) {
+            console.error(`Failed to update stall ${id}:`, error);
+            throw error;
+        }
     },
 
     deleteStall: async (id) => {
-        await delay(400);
-        stalls = stalls.filter(s => s.id !== parseInt(id));
-        return true;
+        try {
+            const response = await api.delete(`/stalls/delete/stallid=${id}`);
+            return response.data && response.data.res;
+        } catch (error) {
+            console.error(`Failed to delete stall ${id}:`, error);
+            return false;
+        }
     },
 
     getAvailableStalls: async () => {
-        await delay(300);
-        return stalls.filter(s => s.status === 'AVAILABLE');
+        try {
+            const stalls = await stallService.getAllStalls();
+            return stalls.filter(s => s.status === 'AVAILABLE');
+        } catch (error) {
+            console.error("Failed to get available stalls:", error);
+            return [];
+        }
     }
 };

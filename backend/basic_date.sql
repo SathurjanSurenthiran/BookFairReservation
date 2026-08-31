@@ -32,7 +32,7 @@ VALUES
     (5, 1, NOW(), 'vkarush06@gmail.com', 'Raj', 'Kumar', '94770000005',
      '$2a$10$A4IKZxJI.gWTyb75O8gN4eOA1FRvDgDgp2nQ.1cABQGecx2dpx7VO', 'VENDOR'),
 
-    (6, 1, NOW(), 'admin@gmail.com', 'Super', 'Admin', '94770000000',
+    (6, 1, NOW(), 'admin@gmail.com', 'Admin', 'Admin', '94770000000',
      '$2a$10$skgRzNaIPuzdvG9z1/dxo.N9kY6aVlbNpgukkVC3ngn52AXyPrzrW', 'EMPLOYEE');
 
 

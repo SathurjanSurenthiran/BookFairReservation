@@ -109,6 +109,7 @@ public class ReservationServiceImpl implements ReservationService {
             reservation = reservationRepository.save(reservation);
 
             // Create reservation-stall mapping
+            double totalAmountVal = 0.0;
             List<ReservationStall> reservationStalls = new ArrayList<>();
             for (Long stallId : requestDTO.getStallId()) {
                 Stall stall = stallRepository.findById(stallId)
@@ -123,10 +124,12 @@ public class ReservationServiceImpl implements ReservationService {
                 stall.setReservedBy(user);
                 stallRepository.save(stall);
 
+                totalAmountVal += stall.getPrice();
                 reservationStalls.add(rs);
             }
 
             reservation.setReservationStalls(reservationStalls);
+            reservation.setTotalAmount(java.math.BigDecimal.valueOf(totalAmountVal));
 
             reservationRepository.save(reservation);
             return new ReservationResultDTO(reservation.getId(), "Reservation successful");
@@ -157,7 +160,26 @@ public class ReservationServiceImpl implements ReservationService {
         List<Reservation> reservations = reservationRepository.findByUser_Id(userId);
         List<ReservationResultDTO> response = new ArrayList<>();
         for (Reservation r : reservations) {
-            response.add(new ReservationResultDTO(r.getId(), "Status: " + r.getStatus()));
+            String userName = r.getUser().getFirstName() + " " + r.getUser().getLastName();
+            String stallNames = "";
+            if (r.getReservationStalls() != null) {
+                stallNames = r.getReservationStalls().stream()
+                        .map(rs -> rs.getStall().getStallName())
+                        .collect(java.util.stream.Collectors.joining(", "));
+            }
+            String reservationDateStr = r.getReservationDate() != null ? r.getReservationDate().toString() : "";
+            String userRoleStr = r.getUser().getRoles() != null ? r.getUser().getRoles().toString() : "";
+            String reservationStatusStr = r.getStatus() != null ? r.getStatus().toString() : "";
+
+            response.add(ReservationResultDTO.builder()
+                    .reservationId(r.getId())
+                    .message("Status: " + r.getStatus())
+                    .userName(userName)
+                    .stallName(stallNames)
+                    .date(reservationDateStr)
+                    .type(userRoleStr)
+                    .status(reservationStatusStr)
+                    .build());
         }
         return response;
     }
@@ -168,8 +190,26 @@ public class ReservationServiceImpl implements ReservationService {
         List<Reservation> reservations = reservationRepository.findAll();
         List<ReservationResultDTO> response = new ArrayList<>();
         for (Reservation r : reservations) {
-            response.add(new ReservationResultDTO(r.getId(),
-                    "User ID: " + r.getUser().getId() + "| Status: " + r.getStatus()));
+            String userName = r.getUser().getFirstName() + " " + r.getUser().getLastName();
+            String stallNames = "";
+            if (r.getReservationStalls() != null) {
+                stallNames = r.getReservationStalls().stream()
+                        .map(rs -> rs.getStall().getStallName())
+                        .collect(java.util.stream.Collectors.joining(", "));
+            }
+            String reservationDateStr = r.getReservationDate() != null ? r.getReservationDate().toString() : "";
+            String userRoleStr = r.getUser().getRoles() != null ? r.getUser().getRoles().toString() : "";
+            String reservationStatusStr = r.getStatus() != null ? r.getStatus().toString() : "";
+
+            response.add(ReservationResultDTO.builder()
+                    .reservationId(r.getId())
+                    .message("User ID: " + r.getUser().getId() + "| Status: " + r.getStatus())
+                    .userName(userName)
+                    .stallName(stallNames)
+                    .date(reservationDateStr)
+                    .type(userRoleStr)
+                    .status(reservationStatusStr)
+                    .build());
         }
         return response;
     }

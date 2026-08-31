@@ -1,37 +1,58 @@
-// Mock Data
-let users = [
-    { id: 1, name: 'John Doe', email: 'john@example.com', role: 'VENDOR', status: 'ACTIVE', joinedDate: '2025-01-15' },
-    { id: 2, name: 'Jane Smith', email: 'jane@example.com', role: 'PUBLISHER', status: 'ACTIVE', joinedDate: '2025-01-20' },
-    { id: 3, name: 'Mike Johnson', email: 'mike@example.com', role: 'VENDOR', status: 'DISABLED', joinedDate: '2025-02-01' },
-    { id: 4, name: 'Sarah Wilson', email: 'sarah@example.com', role: 'PUBLISHER', status: 'ACTIVE', joinedDate: '2025-02-10' },
-    { id: 5, name: 'Admin User', email: 'admin@bookfair.com', role: 'EMPLOYEE', status: 'ACTIVE', joinedDate: '2024-12-01' },
-];
-
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+import api from '../api/axiosConfig';
 
 export const userService = {
     getAllUsers: async () => {
-        await delay(500);
-        return [...users];
+        try {
+            const response = await api.get('/admin/users/allusers');
+            if (response.data && response.data.res) {
+                const backendUsers = response.data.data || [];
+                return backendUsers.map(u => ({
+                    id: u.id,
+                    name: `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'No Name',
+                    email: u.email,
+                    role: u.roles,
+                    status: u.active ? 'ACTIVE' : 'DISABLED',
+                    joinedDate: u.createdAt ? u.createdAt.split('T')[0] : 'N/A'
+                }));
+            }
+            return [];
+        } catch (error) {
+            console.error("Failed to get all users:", error);
+            return [];
+        }
     },
 
     getUserById: async (id) => {
-        await delay(300);
-        return users.find(u => u.id === parseInt(id));
+        try {
+            const response = await api.get(`/admin/users/user=${id}`);
+            if (response.data && response.data.res) {
+                const u = response.data.data;
+                return {
+                    id: u.id,
+                    name: `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'No Name',
+                    email: u.email,
+                    role: u.roles,
+                    status: u.active ? 'ACTIVE' : 'DISABLED',
+                    joinedDate: u.createdAt ? u.createdAt.split('T')[0] : 'N/A'
+                };
+            }
+            return null;
+        } catch (error) {
+            console.error(`Failed to get user by id ${id}:`, error);
+            return null;
+        }
     },
 
     updateUserStatus: async (id, status) => {
-        await delay(500);
-        users = users.map(user =>
-            user.id === parseInt(id) ? { ...user, status } : user
-        );
-        return users.find(u => u.id === parseInt(id));
-    },
-
-    // Used for filtering on frontend for now, or could simulate backend filter
-    filterUsers: async (role) => {
-        await delay(300);
-        if (!role || role === 'ALL') return [...users];
-        return users.filter(u => u.role === role);
+        try {
+            const endpoint = status === 'ACTIVE' 
+                ? `/admin/users/enable/user=${id}` 
+                : `/admin/users/disable/user=${id}`;
+            const response = await api.put(endpoint);
+            return response.data && response.data.res;
+        } catch (error) {
+            console.error(`Failed to update user ${id} status to ${status}:`, error);
+            return false;
+        }
     }
 };

@@ -5,6 +5,11 @@ import { Sun, Moon } from 'lucide-react';
 const DashboardHeader = ({ onSidebarOpen }) => {
     const { theme, toggleTheme } = useTheme();
 
+    const firstName = localStorage.getItem('userFirstName') || 'Admin';
+    const lastName = localStorage.getItem('userLastName') || 'User';
+    const userRole = localStorage.getItem('userRole') || 'EMPLOYEE';
+    const fullName = `${firstName} ${lastName}`.trim();
+
     return (
         <header className="h-16 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-40">
             <div className="flex items-center gap-4">
@@ -35,12 +40,12 @@ const DashboardHeader = ({ onSidebarOpen }) => {
                 <div className="h-8 w-px bg-gray-200 dark:bg-gray-700 mx-1"></div>
 
                 <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
-                        <User size={18} />
+                    <div className="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center text-rose-600 dark:text-rose-400 font-bold uppercase">
+                        {firstName.charAt(0) || 'A'}
                     </div>
                     <div className="hidden sm:block">
-                        <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Admin User</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">Administrator</p>
+                        <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{fullName}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{userRole === 'EMPLOYEE' ? 'Administrator' : userRole}</p>
                     </div>
                 </div>
             </div>

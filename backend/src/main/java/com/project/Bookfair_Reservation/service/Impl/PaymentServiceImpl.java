@@ -215,46 +215,52 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public List<PaymentResultDTO> getAllPayments() {
-
         return paymentRepository.findAll()
                 .stream()
-                .map(p -> new PaymentResultDTO(
-                        p.getTransactionId(),
-                        p.getReservation().getId(),
-                        p.getAmount(),
-                        p.getPaymentStatus(),
-                        "Payment record"
-                ))
+                .map(p -> PaymentResultDTO.builder()
+                        .transactionId(p.getTransactionId())
+                        .reservationId(p.getReservation().getId())
+                        .amount(p.getAmount())
+                        .status(p.getPaymentStatus())
+                        .message("Payment record")
+                        .user(p.getUser().getFirstName() + " " + p.getUser().getLastName())
+                        .date(p.getPaymentDate() != null ? p.getPaymentDate().toString() : "")
+                        .paymentId(p.getId())
+                        .build())
                 .toList();
     }
 
     @Override
     public PaymentResultDTO getPaymentById(Long id) {
-
         Payment p = paymentRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Payment not found"));
 
-        return new PaymentResultDTO(
-                p.getTransactionId(),
-                p.getReservation().getId(),
-                p.getAmount(),
-                p.getPaymentStatus(),
-                "Payment details"
-        );
+        return PaymentResultDTO.builder()
+                .transactionId(p.getTransactionId())
+                .reservationId(p.getReservation().getId())
+                .amount(p.getAmount())
+                .status(p.getPaymentStatus())
+                .message("Payment details")
+                .user(p.getUser().getFirstName() + " " + p.getUser().getLastName())
+                .date(p.getPaymentDate() != null ? p.getPaymentDate().toString() : "")
+                .paymentId(p.getId())
+                .build();
     }
 
     @Override
     public List<PaymentResultDTO> getPaymentsByStatus(PaymentStatus status) {
-
         return paymentRepository.findByPaymentStatus(status)
                 .stream()
-                .map(p -> new PaymentResultDTO(
-                        p.getTransactionId(),
-                        p.getReservation().getId(),
-                        p.getAmount(),
-                        p.getPaymentStatus(),
-                        "Filtered payments"
-                ))
+                .map(p -> PaymentResultDTO.builder()
+                        .transactionId(p.getTransactionId())
+                        .reservationId(p.getReservation().getId())
+                        .amount(p.getAmount())
+                        .status(p.getPaymentStatus())
+                        .message("Filtered payments")
+                        .user(p.getUser().getFirstName() + " " + p.getUser().getLastName())
+                        .date(p.getPaymentDate() != null ? p.getPaymentDate().toString() : "")
+                        .paymentId(p.getId())
+                        .build())
                 .toList();
     }
 

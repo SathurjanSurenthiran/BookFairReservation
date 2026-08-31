@@ -94,7 +94,7 @@ const StallBookingMap = () => {
 
     // Handle Stall Click
     const handleStallClick = (stall) => {
-        if (stall.status === 'booked') return;
+        if (stall.status === 'booked' || stall.status === 'reserved') return;
 
         setSelectedStalls(prev => {
             if (prev.includes(stall.id)) {
@@ -189,6 +189,8 @@ const StallBookingMap = () => {
 
         if (data.status === 'booked') {
             baseStyles += 'bg-slate-100 border-slate-200 text-slate-300 cursor-not-allowed dark:bg-slate-800 dark:border-slate-700 dark:text-slate-600';
+        } else if (data.status === 'reserved') {
+            baseStyles += 'bg-blue-50 border-blue-200 text-blue-400 cursor-not-allowed dark:bg-blue-900/20 dark:border-blue-800 dark:text-blue-500';
         } else if (isSelected) {
             baseStyles += 'bg-green-500 border-green-600 text-white shadow-md transform scale-105 dark:bg-green-600 dark:border-green-500 hover:bg-green-600';
         } else {
@@ -330,17 +332,21 @@ const StallBookingMap = () => {
                     </h4>
                     <div className="flex flex-wrap justify-center gap-6 sm:gap-12">
                         {/* Legend Items */}
-                        <div className="flex flex-col gap-4">
-                            <div className="flex items-center gap-3">
-                                <div className="w-6 h-6 rounded border-2 border-slate-300 bg-white dark:bg-slate-900 shadow-sm"></div>
+                        <div className="flex flex-wrap justify-center gap-6 sm:gap-8">
+                            <div className="flex items-center gap-2">
+                                <div className="w-5 h-5 rounded border-2 border-slate-300 bg-white dark:bg-slate-900 shadow-sm"></div>
                                 <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Available</span>
                             </div>
-                            <div className="flex items-center gap-3">
-                                <div className="w-6 h-6 rounded border-2 border-green-600 bg-green-500 shadow-sm"></div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-5 h-5 rounded border-2 border-green-600 bg-green-500 shadow-sm"></div>
                                 <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Selected</span>
                             </div>
-                            <div className="flex items-center gap-3">
-                                <div className="w-6 h-6 rounded border-2 border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800"></div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-5 h-5 rounded border-2 border-blue-300 bg-blue-50 dark:bg-blue-900/30 shadow-sm"></div>
+                                <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Reserved</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-5 h-5 rounded border-2 border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-800"></div>
                                 <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Booked</span>
                             </div>
                         </div>

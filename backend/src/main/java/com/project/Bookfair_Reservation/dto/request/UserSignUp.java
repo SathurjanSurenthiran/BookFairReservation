@@ -26,6 +26,6 @@ public class UserSignUp {
     @Size(min = 8, message = "Password must be at least 8 characters")
     String password;
 
-    @NotBlank(message = "Role is required")
+    @jakarta.validation.constraints.NotNull(message = "Role is required")
     Roles roles;
 }

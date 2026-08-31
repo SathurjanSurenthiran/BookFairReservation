@@ -1,36 +1,78 @@
-// Mock Data
-let payments = [
-    { id: 101, user: 'John Doe', amount: 1500, date: '2025-02-15', status: 'SUCCESS', transactionId: 'TXN_123456', reservationId: 501 },
-    { id: 102, user: 'Jane Smith', amount: 3000, date: '2025-02-16', status: 'PENDING', transactionId: 'TXN_789012', reservationId: 502 },
-    { id: 103, user: 'Mike Johnson', amount: 2000, date: '2025-02-17', status: 'FAILED', transactionId: 'TXN_345678', reservationId: 503 },
-];
-
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+import api from '../api/axiosConfig';
 
 export const paymentService = {
     getAllPayments: async () => {
-        await delay(600);
-        return [...payments];
+        try {
+            const response = await api.get('/admin/payments/allpayments');
+            if (response.data && response.data.res) {
+                const data = response.data.data || [];
+                return data.map(p => ({
+                    id: p.paymentId,
+                    user: p.user || 'Unknown User',
+                    amount: p.amount,
+                    date: p.date ? p.date.split('T')[0] : 'N/A',
+                    transactionId: p.transactionId,
+                    status: p.status,
+                    reservationId: p.reservationId
+                }));
+            }
+            return [];
+        } catch (error) {
+            console.error("Failed to fetch all payments:", error);
+            return [];
+        }
     },
 
     getPaymentById: async (id) => {
-        await delay(300);
-        return payments.find(p => p.id === parseInt(id));
+        try {
+            const response = await api.get(`/admin/payments/payemntid=${id}`);
+            if (response.data && response.data.res) {
+                const p = response.data.data;
+                return {
+                    id: p.paymentId,
+                    user: p.user || 'Unknown User',
+                    amount: p.amount,
+                    date: p.date ? p.date.split('T')[0] : 'N/A',
+                    transactionId: p.transactionId,
+                    status: p.status,
+                    reservationId: p.reservationId
+                };
+            }
+            return null;
+        } catch (error) {
+            console.error(`Failed to get payment by id ${id}:`, error);
+            return null;
+        }
     },
 
-    updatePaymentStatus: async (id, status) => {
-        await delay(500);
-        payments = payments.map(p =>
-            p.id === parseInt(id) ? { ...p, status } : p
-        );
-        return payments.find(p => p.id === parseInt(id));
+    updatePaymentStatus: async (paymentId, status) => {
+        try {
+            const payment = await paymentService.getPaymentById(paymentId);
+            if (payment && payment.transactionId) {
+                const endpoint = status === 'SUCCESS'
+                    ? `/payments/success/paymentid=${payment.transactionId}`
+                    : `/payments/fail/paymentid=${payment.transactionId}`;
+                const response = await api.post(endpoint);
+                return response.data && response.data.res;
+            }
+            return false;
+        } catch (error) {
+            console.error(`Failed to update payment status for ${paymentId}:`, error);
+            return false;
+        }
     },
 
-    refundPayment: async (id) => {
-        await delay(800);
-        payments = payments.map(p =>
-            p.id === parseInt(id) ? { ...p, status: 'REFUNDED' } : p
-        );
-        return payments.find(p => p.id === parseInt(id));
+    refundPayment: async (paymentId) => {
+        try {
+            const payment = await paymentService.getPaymentById(paymentId);
+            if (payment && payment.reservationId) {
+                const response = await api.post(`/payments/refund/reservationid=${payment.reservationId}`);
+                return response.data && response.data.res;
+            }
+            return false;
+        } catch (error) {
+            console.error(`Failed to refund payment ${paymentId}:`, error);
+            return false;
+        }
     }
 };

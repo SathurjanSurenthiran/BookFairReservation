@@ -4,7 +4,7 @@ import DataTable from '../../components/common/DataTable';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import StatusBadge from '../../components/common/StatusBadge';
 import { reservationService } from '../../services/reservationService';
-import { Ban } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 
 const Reservations = () => {
     const [reservations, setReservations] = useState([]);
@@ -70,7 +70,7 @@ const Reservations = () => {
                             className="text-red-600 hover:text-red-800 hover:bg-red-50 p-1 rounded transition-colors"
                             title="Cancel Reservation"
                         >
-                            <Ban size={18} />
+                            <Trash2 size={18} />
                         </button>
                     )}
                 </div>
@@ -86,7 +86,7 @@ const Reservations = () => {
             />
 
             <div className="mb-6 flex gap-2">
-                {['ALL', 'CONFIRMED', 'PENDING', 'CANCELLED'].map(status => (
+                {['ALL', 'CONFIRMED', 'PENDING_PAYMENT', 'CANCELLED'].map(status => (
                     <button
                         key={status}
                         onClick={() => setStatusFilter(status)}
@@ -95,7 +95,7 @@ const Reservations = () => {
                                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'
                             }`}
                     >
-                        {status === 'ALL' ? 'All' : status}
+                        {status === 'ALL' ? 'All' : status === 'PENDING_PAYMENT' ? 'Pending Payment' : status}
                     </button>
                 ))}
             </div>

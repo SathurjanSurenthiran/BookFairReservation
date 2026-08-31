@@ -88,9 +88,24 @@ const Login = () => {
 
                     {/* Temporary Dev Helper */}
                     <button
-                        onClick={() => {
-                            localStorage.setItem('userRole', 'EMPLOYEE');
-                            navigate('/admin/dashboard');
+                        onClick={async () => {
+                            try {
+                                const result = await login({ email: 'surenthiransathurjan20@gmail.com', password: '1234' });
+                                if (result.statusCode === 200) {
+                                    const user = result.data || { role: 'EMPLOYEE' };
+                                    localStorage.setItem('userRole', user.role || 'EMPLOYEE');
+                                    localStorage.setItem('userEmail', user.email || 'surenthiransathurjan20@gmail.com');
+                                    localStorage.setItem('userFirstName', user.firstName || 'John');
+                                    localStorage.setItem('userLastName', user.lastName || 'Silva');
+                                    localStorage.setItem('userPhone', user.mobileNumber || '94770000001');
+                                    window.dispatchEvent(new Event('storage'));
+                                    navigate('/admin/dashboard');
+                                } else {
+                                    setError('Dev login failed: ' + (result.msg || ''));
+                                }
+                            } catch (err) {
+                                setError('Dev login error occurred.');
+                            }
                         }}
                         className="mt-4 text-xs text-gray-400 hover:text-white bg-gray-800/50 px-3 py-1 rounded"
                     >

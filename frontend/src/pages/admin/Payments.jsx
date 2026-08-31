@@ -88,7 +88,7 @@ const Payments = () => {
                             </button>
                         </>
                     )}
-                    {row.status === 'SUCCESS' && (
+                    {row.status === 'COMPLETED' && (
                         <button
                             onClick={() => handleAction(row, 'REFUND')}
                             className="p-1 text-amber-600 hover:bg-amber-50 rounded"
@@ -110,7 +110,7 @@ const Payments = () => {
             />
 
             <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
-                {['ALL', 'SUCCESS', 'PENDING', 'FAILED', 'REFUNDED'].map(status => (
+                {['ALL', 'COMPLETED', 'PENDING', 'FAILED', 'REFUNDED'].map(status => (
                     <button
                         key={status}
                         onClick={() => setStatusFilter(status)}

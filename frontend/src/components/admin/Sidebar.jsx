@@ -9,9 +9,7 @@ import {
     Tags, 
     LogOut,
     X,
-    Home,
-    BookOpen,
-    Mail
+    Home
 } from 'lucide-react';
 
 const Sidebar = ({ isOpen, onClose }) => {
@@ -105,24 +103,6 @@ const Sidebar = ({ isOpen, onClose }) => {
                             >
                                 <Home size={20} />
                                 <span>Go to Home</span>
-                            </Link>
-
-                            <Link
-                                to="/book-stalls"
-                                onClick={() => onClose && window.innerWidth < 768 && onClose()}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50 hover:text-gray-900 dark:hover:text-gray-200 transition-colors"
-                            >
-                                <BookOpen size={20} />
-                                <span>Book Stalls</span>
-                            </Link>
-
-                            <Link
-                                to="/contact"
-                                onClick={() => onClose && window.innerWidth < 768 && onClose()}
-                                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700/50 hover:text-gray-900 dark:hover:text-gray-200 transition-colors"
-                            >
-                                <Mail size={20} />
-                                <span>Contact Site</span>
                             </Link>
                         </div>
                     </nav>

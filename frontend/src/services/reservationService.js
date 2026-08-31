@@ -1,45 +1,67 @@
-// Mock Data
-let reservations = [
-    { id: 501, userName: 'John Doe', stallName: 'A-02', date: '2025-02-15', status: 'CONFIRMED', type: 'VENDOR' },
-    { id: 502, userName: 'Jane Smith', stallName: 'B-01', date: '2025-02-16', status: 'PENDING', type: 'PUBLISHER' },
-    { id: 503, userName: 'Mike Johnson', stallName: 'A-05', date: '2025-02-18', status: 'CANCELLED', type: 'VENDOR' },
-];
-
-const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+import api from '../api/axiosConfig';
 
 export const reservationService = {
     getAllReservations: async () => {
-        await delay(600);
-        return [...reservations];
+        try {
+            const response = await api.get('/reservations/allreservation');
+            if (response.data && response.data.res) {
+                const data = response.data.data || [];
+                return data.map(r => ({
+                    id: r.reservationId,
+                    userName: r.userName || 'Unknown User',
+                    stallName: r.stallName || 'N/A',
+                    date: r.date ? r.date.split('T')[0] : 'N/A',
+                    type: r.type || 'N/A',
+                    status: r.status || 'PENDING'
+                  }));
+            }
+            return [];
+        } catch (error) {
+            console.error("Failed to fetch all reservations:", error);
+            return [];
+        }
     },
 
     getReservationById: async (id) => {
-        await delay(300);
-        return reservations.find(r => r.id === parseInt(id));
+        try {
+            const reservations = await reservationService.getAllReservations();
+            return reservations.find(r => r.id === parseInt(id)) || null;
+        } catch (error) {
+            console.error(`Failed to get reservation by id ${id}:`, error);
+            return null;
+        }
     },
 
     createReservation: async (data) => {
-        await delay(600);
-        const newReservation = {
-            id: reservations.length + 500,
-            ...data,
-            status: 'PENDING'
-        };
-        reservations.push(newReservation);
-        return newReservation;
+        try {
+            const response = await api.post('/reservations/create', data);
+            return response.data && response.data.res ? response.data.data : null;
+        } catch (error) {
+            console.error("Failed to create reservation:", error);
+            throw error;
+        }
     },
 
     cancelReservation: async (id) => {
-        await delay(500);
-        reservations = reservations.map(r =>
-            r.id === parseInt(id) ? { ...r, status: 'CANCELLED' } : r
-        );
-        return reservations.find(r => r.id === parseInt(id));
+        try {
+            const userEmail = localStorage.getItem('userEmail') || '';
+            const userRole = localStorage.getItem('userRole') || 'USER';
+            
+            const payload = {
+                reservationId: parseInt(id),
+                userEmail: userEmail,
+                roles: userRole
+            };
+
+            const response = await api.post(`/reservations/delete/reservationid=${id}`, payload);
+            return response.data && response.data.res;
+        } catch (error) {
+            console.error(`Failed to cancel reservation ${id}:`, error);
+            return false;
+        }
     },
 
     deleteReservation: async (id) => {
-        await delay(400);
-        reservations = reservations.filter(r => r.id !== parseInt(id));
-        return true;
+        return await reservationService.cancelReservation(id);
     }
 };

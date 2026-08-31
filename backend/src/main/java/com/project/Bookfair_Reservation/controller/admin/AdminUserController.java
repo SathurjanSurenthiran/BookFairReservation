@@ -104,7 +104,7 @@ public class AdminUserController {
 
         try{
             adminUserService.enableUser(id);
-            generalResponseDto.setData("User disabled successfully");
+            generalResponseDto.setData("User enabled successfully");
             generalResponseDto.setMsg("Succuss");
             generalResponseDto.setRes(true);
             generalResponseDto.setStatusCode(200);

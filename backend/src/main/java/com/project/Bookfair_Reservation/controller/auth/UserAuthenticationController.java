@@ -42,7 +42,7 @@ public class UserAuthenticationController {
 
         ResponseCookie accessCookie = ResponseCookie.from("ACCESS_TOKEN", accessToken)
                 .httpOnly(true)
-                .secure(true)
+                .secure(false)
                 .path("/")
                 .maxAge(accessTokenExpiryTime)
                 .sameSite("Lax") // or "Strict"
@@ -50,7 +50,7 @@ public class UserAuthenticationController {
 
         ResponseCookie refreshCookie = ResponseCookie.from("REFRESH_TOKEN", refreshToken)
                 .httpOnly(true)
-                .secure(true)
+                .secure(false)
                 .path("/")
                 .maxAge(cookieExpiryTime)
                 .sameSite("Lax") // or "Strict"
@@ -58,7 +58,7 @@ public class UserAuthenticationController {
 
         ResponseCookie userEmailCookie = ResponseCookie.from("USER_EMAIL", result.email())
                 .httpOnly(true)
-                .secure(true)
+                .secure(false)
                 .path("/")
                 .maxAge(cookieExpiryTime)
                 .sameSite("Lax") // or "Strict"
@@ -69,7 +69,7 @@ public class UserAuthenticationController {
         if(result.role()!=null) {
             userRoleCookie = ResponseCookie.from("USER_ROLE", result.role().toString())
                     .httpOnly(true)
-                    .secure(true)
+                    .secure(false)
                     .path("/")
                     .maxAge(cookieExpiryTime)
                     .sameSite("Lax") // or "Strict"
@@ -78,7 +78,7 @@ public class UserAuthenticationController {
         else{
             userRoleCookie = ResponseCookie.from("USER_ROLE", null)
                     .httpOnly(true)
-                    .secure(true)
+                    .secure(false)
                     .path("/")
                     .maxAge(cookieExpiryTime)
                     .sameSite("Lax") // or "Strict"

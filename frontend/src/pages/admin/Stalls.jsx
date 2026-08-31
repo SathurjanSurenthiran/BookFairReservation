@@ -18,7 +18,7 @@ const Stalls = () => {
     const [hallFilter, setHallFilter] = useState('ALL');
 
     // Form State
-    const [formData, setFormData] = useState({ name: '', hallId: '', size: '', price: '', status: 'AVAILABLE' });
+    const [formData, setFormData] = useState({ name: '', hallId: '', size: 'SMALL', price: '', status: 'AVAILABLE', description: '' });
 
     const fetchData = async () => {
         setLoading(true);
@@ -53,7 +53,8 @@ const Stalls = () => {
             hallId: stall.hallId,
             size: stall.size,
             price: stall.price,
-            status: stall.status
+            status: stall.status,
+            description: stall.description || ''
         });
         setIsModalOpen(true);
     };
@@ -65,7 +66,7 @@ const Stalls = () => {
 
     const handleCreate = () => {
         setCurrentStall(null);
-        setFormData({ name: '', hallId: halls.length > 0 ? halls[0].id : '', size: '', price: '', status: 'AVAILABLE' });
+        setFormData({ name: '', hallId: halls.length > 0 ? halls[0].id : '', size: 'SMALL', price: '', status: 'AVAILABLE', description: '' });
         setIsModalOpen(true);
     };
 
@@ -108,6 +109,7 @@ const Stalls = () => {
         { header: 'Hall', accessor: 'hallName' },
         { header: 'Size', accessor: 'size' },
         { header: 'Price ($)', accessor: 'price' },
+        { header: 'Description', accessor: 'description' },
         { header: 'Status', accessor: 'status', render: (row) => <StatusBadge status={row.status} /> },
     ];
 
@@ -171,8 +173,8 @@ const Stalls = () => {
                                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-rose-500 focus:border-rose-500 dark:bg-gray-700 dark:text-white"
                             >
                                 <option value="AVAILABLE">Available</option>
+                                <option value="RESERVED">Reserved</option>
                                 <option value="BOOKED">Booked</option>
-                                <option value="MAINTENANCE">Maintenance</option>
                             </select>
                         </div>
                     </div>
@@ -194,18 +196,20 @@ const Stalls = () => {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Size (ft)</label>
-                            <input
-                                type="text"
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Size</label>
+                            <select
                                 value={formData.size}
                                 onChange={(e) => setFormData({ ...formData, size: e.target.value })}
                                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-rose-500 focus:border-rose-500 dark:bg-gray-700 dark:text-white"
-                                placeholder="10x10"
                                 required
-                            />
+                            >
+                                <option value="SMALL">Small</option>
+                                <option value="MEDIUM">Medium</option>
+                                <option value="LARGE">Large</option>
+                            </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Price</label>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Price ($)</label>
                             <input
                                 type="number"
                                 value={formData.price}
@@ -215,6 +219,17 @@ const Stalls = () => {
                                 required
                             />
                         </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
+                        <textarea
+                            value={formData.description}
+                            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-rose-500 focus:border-rose-500 dark:bg-gray-700 dark:text-white"
+                            placeholder="Stall location details or details about amenities..."
+                            rows={3}
+                        />
                     </div>
                 </div>
             </FormModal>
